@@ -96,7 +96,46 @@ function processUser(user) { ... }
 
 ---
 
-### 6. Automate Repetitive Work
+### 6. Minimize Changes to Reduce Side Effects
+
+**Make the smallest possible change that solves the problem.**
+
+- Fewer modifications = fewer potential side effects
+- Smaller diffs are easier to review, test, and debug
+- Focused changes have clearer intent and are easier to revert
+- Side effects compound: each additional change multiplies potential interactions
+
+**Pattern:**
+
+❌ **Don't:**
+```typescript
+// Refactor entire file structure + rename variables + update logic all at once
+class UserService {
+  // Changed: class name, method names, internal structure, algorithm
+}
+```
+
+✅ **Do:**
+```typescript
+// Change only the specific line causing the issue
+if (user.status === 'active') {  // Only this condition changed
+  return true;
+}
+```
+
+**Guideline:**
+- Identify the precise location of the problem
+- Change ONLY what's necessary to solve it
+- Defer improvements/refactoring to separate changes
+- Ask: "Does removing this edit still solve the problem?" If yes, remove it
+
+**Example:**
+- ❌ "While I'm here, let me also improve these 5 other things"
+- ✅ "This change fixes X. Other improvements tracked separately."
+
+---
+
+### 7. Automate Repetitive Work
 
 **If you do it twice, automate it.**
 
@@ -112,7 +151,7 @@ function processUser(user) { ... }
 
 ---
 
-### 7. Document Decisions, Not Code
+### 8. Document Decisions, Not Code
 
 **Explain "why" not "what".**
 
@@ -138,7 +177,7 @@ counter++;
 
 ---
 
-### 8. Test the Right Things
+### 9. Test the Right Things
 
 **Test behavior, not implementation.**
 
@@ -155,7 +194,7 @@ counter++;
 
 ---
 
-### 9. Security by Default
+### 10. Security by Default
 
 **Secure first, optimize later.**
 
@@ -173,7 +212,7 @@ counter++;
 
 ---
 
-### 10. Plan for Failure
+### 11. Plan for Failure
 
 **Systems fail. Plan for it.**
 

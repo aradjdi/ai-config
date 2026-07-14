@@ -219,6 +219,45 @@ Load agents/[agent].md
 
 ---
 
+## Prompt Writing Principles
+
+### Teach How to Build, Not What to Avoid
+
+**Focus on positive construction instructions rather than negative constraints.**
+
+**Why:**
+- Negative framing teaches BOTH right and wrong patterns (Pink Elephant Effect)
+- "Do not use X" makes the LLM aware of X as a valid option
+- LLMs pattern-match on all words in the prompt, including negatives
+
+**Pattern:**
+
+❌ **Don't:**
+```
+Do not use 'event' as type. Do not use 'eventId' field.
+```
+
+✅ **Do:**
+```
+Build the type field: use literal 'symbol' for numeric IDs,
+'builtin' for enum values, 'custom' for string identifiers.
+```
+
+❌ **Don't:**
+```
+array of datasource IDs (not objects)
+```
+
+✅ **Do:**
+```
+array of bare project ID numbers: [418396, 418496]
+```
+
+**Key Strategy:**
+Show the correct construction pattern explicitly. If constraint awareness is needed, state what TO use, not what NOT to use.
+
+---
+
 ## Anti-Patterns to Avoid
 
 ### ❌ The Kitchen Sink
