@@ -2,6 +2,8 @@
 
 This repository contains my personal AI agent configuration system - a unified environment that works across multiple AI assistants (GitHub Copilot, Claude, ChatGPT, Gemini CLI, etc.).
 
+> **🚀 New here? Start with [BOOTSTRAP.md](./BOOTSTRAP.md)** - Complete setup and usage guide
+
 ## Philosophy
 
 Treat this as an **operating system for AI agents**. Instead of repeating context in every conversation, define it once and let all agents inherit from these foundations.
@@ -21,31 +23,20 @@ ai-config/
 
 ## Quick Start
 
+**See [BOOTSTRAP.md](./BOOTSTRAP.md) for complete setup instructions.**
+
+Quick version:
 1. Clone this repository
-2. Create a symlink (optional):
-   ```bash
-   ln -s ~/Perso/aradjdi/ai-config ~/.ai
-   ```
-3. Reference files in your AI conversations or use with MCP-compatible tools
+2. Create symlink: `ln -s ~/path/to/ai-config ~/.ai`
+3. Configure your AI tools (see BOOTSTRAP.md)
+4. Start using agents and prompts
 
-## How to Use
+## Documentation
 
-### With GitHub Copilot
-Reference agents in your `.github/copilot-instructions.md`:
-```markdown
-Load context from ~/.ai/PROFILE.md and ~/.ai/PRINCIPLES.md
-Use agent: ~/.ai/agents/architect.md
-```
-
-### With Claude or ChatGPT
-Start conversations with:
-```
-Load my profile from ~/.ai/PROFILE.md
-Act as the agent defined in ~/.ai/agents/staff-engineer.md
-```
-
-### With MCP Servers
-Configure your MCP client to use `~/.ai/mcp/config.json`
+- **[BOOTSTRAP.md](./BOOTSTRAP.md)** - Setup guide and getting started
+- **[TOOLS.md](./TOOLS.md)** - External tools integration (MCP, CLI)
+- **[AGENTS.md](./AGENTS.md)** - Available agent personas
+- **[CHANGELOG.md](./CHANGELOG.md)** - Version history
 
 ## Key Files
 

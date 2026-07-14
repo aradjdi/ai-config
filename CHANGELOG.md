@@ -2,6 +2,55 @@
 
 All notable changes to this AI configuration system will be documented here.
 
+## [2.1.0] - 2026-07-15
+
+### Added - Granular File Structure
+Final alignment with GPT discussion - granular identity and principles structure for better organization at scale.
+
+#### Core Documentation
+- **BOOTSTRAP.md** (~500 lines) - Single entry point with comprehensive 8-step setup guide
+  - Quick start, installation, configuration
+  - Usage patterns and workflows
+  - Troubleshooting and best practices
+- **TOOLS.md** (~800 lines) - Complete external tools integration guide
+  - MCP server configuration (GitHub, Linear, Jira, Slack, PostgreSQL, Figma)
+  - CLI alternatives and security best practices
+
+#### Identity Directory (Granular Structure)
+- **identity/profile.md** - Professional profile and technical stack
+- **identity/career.md** - Career goals, aspirations, learning path
+- **identity/preferences.md** - Work style, communication preferences, feedback approach
+
+#### Principles Directory (Granular Structure)
+- **principles/engineering.md** - Core engineering principles and trade-off framework
+- **principles/architecture.md** - System design, patterns, ADR templates
+- **principles/frontend.md** - React, TypeScript, performance, accessibility
+- **principles/backend.md** - API design, databases, caching, security
+- **principles/testing.md** - Testing pyramid, TDD, quality bar
+- **principles/performance.md** - Optimization, profiling, load testing, monitoring
+- **principles/communication.md** - RFCs, code reviews, documentation, feedback
+
+#### Updated Documentation
+- **README.md** - Added prominent link to BOOTSTRAP.md as entry point
+- **AGENTS.md** - Quick reference table and usage patterns
+
+### Rationale
+Per GPT discussion, granular file structure provides:
+- Better organization at scale
+- Easier to maintain and update
+- Clearer separation of concerns
+- More flexible composition
+
+**Note:** Monolithic PROFILE.md, PRINCIPLES.md, and STYLE.md remain for backward compatibility. New users should use granular structure (identity/, principles/).
+
+### File Count Summary
+- **2 new core docs** (BOOTSTRAP.md, TOOLS.md)
+- **3 identity files** (profile, career, preferences)
+- **7 principle files** (engineering, architecture, frontend, backend, testing, performance, communication)
+- **Total:** 12 new files (~5,000 lines)
+
+---
+
 ## [2.0.0] - 2026-07-15
 
 ### Added - Complete System Implementation
