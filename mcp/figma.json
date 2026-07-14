@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "figma": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-figma-server"
+      ],
+      "env": {
+        "FIGMA_ACCESS_TOKEN": "figd_..."
+      }
+    }
+  }
+}
