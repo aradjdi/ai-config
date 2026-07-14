@@ -44,45 +44,6 @@ Please provide:
 
 ---
 
-## Example Usage
-
-```
-Load my profile from ~/.ai/PROFILE.md
-Act as the Architect agent
-
-I need to design a user segment management system:
-
-## Problem
-Build a system where users can create complex segments (groups) of customers
-based on behavioral and demographic criteria, evaluate them in real-time,
-and use them for targeting.
-
-## Requirements
-
-### Functional
-- Create segments with nested AND/OR conditions
-- Preview segment size before saving
-- Real-time evaluation (is user in segment?)
-- Support 100k+ segments
-- Version history for segments
-
-### Non-Functional
-- **Scale:** 10M users, 100k segments, 1000 QPS
-- **Latency:** < 100ms for segment evaluation
-- **Availability:** 99.9% uptime
-- **Consistency:** Eventually consistent OK for segment definitions
-
-## Constraints
-- Team of 4 engineers
-- 3-month timeline
-- Existing PostgreSQL and Redis infrastructure
-- Node.js/TypeScript backend
-
-Please provide architecture options with tradeoffs.
-```
-
----
-
 ## Tips
 
 - Be specific about scale and performance requirements

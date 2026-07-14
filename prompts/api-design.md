@@ -40,63 +40,15 @@ Please review considering:
 [Specific concerns or alternatives to evaluate]
 ```
 
-## Example Usage
+---
 
-### Example: User Segments API
+## Tips
 
-```markdown
-I need to design an API for managing user segments.
-
-## Endpoint
-- Method: POST
-- Path: /api/v1/segments
-- Purpose: Create a new user segment with filters and conditions
-
-## Requirements
-- Support complex filter logic (AND/OR/NOT)
-- Handle multiple property types (built-in, custom, defined)
-- Return estimated user count
-- Support segment preview before saving
-- Enable segment scheduling
-
-## Proposed Design
-
-### Request
-POST /api/v1/segments
-{
-  "name": "High-Value Users",
-  "description": "Users with high engagement",
-  "filters": {
-    "operator": "AND",
-    "conditions": [
-      {
-        "property": "session_count",
-        "operator": ">=",
-        "value": 10
-      },
-      {
-        "property": "last_visit",
-        "operator": "within_days",
-        "value": 30
-      }
-    ]
-  },
-  "schedule": {
-    "frequency": "daily",
-    "time": "02:00"
-  }
-}
-
-### Response
-201 Created
-{
-  "id": "seg_123",
-  "name": "High-Value Users",
-  "estimated_users": 4523,
-  "status": "active",
-  "created_at": "2026-07-14T10:00:00Z",
-  "next_run": "2026-07-15T02:00:00Z"
-}
+- Be specific about functional requirements
+- Include expected data volumes and access patterns
+- Mention security and authorization needs
+- State performance requirements
+- Ask about versioning and evolution strategy
 
 ## Review Focus
 1. Is the filter structure flexible enough?

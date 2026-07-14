@@ -23,80 +23,27 @@ API design, services, data, and scalability.
 **Resources, HTTP methods, status codes.**
 
 **Resource naming:**
-```
-GET    /users          # List users
-GET    /users/123      # Get user
-POST   /users          # Create user
-PUT    /users/123      # Update user (full)
-PATCH  /users/123      # Update user (partial)
-DELETE /users/123      # Delete user
-```
+- GET /users - List users
+- GET /users/123 - Get user
+- POST /users - Create user
+- PUT /users/123 - Full update
+- PATCH /users/123 - Partial update
+- DELETE /users/123 - Delete user
 
-**Nested resources:**
-```
-GET /users/123/orders          # User's orders
-GET /users/123/orders/456      # Specific order
-```
+**Nested resources:** /users/123/orders
 
 **HTTP Status Codes:**
-- `200 OK` - Success
-- `201 Created` - Resource created
-- `204 No Content` - Success with no body
-- `400 Bad Request` - Invalid input
-- `401 Unauthorized` - Not authenticated
-- `403 Forbidden` - Not authorized
-- `404 Not Found` - Resource doesn't exist
-- `409 Conflict` - Conflicting state
-- `422 Unprocessable Entity` - Validation failed
-- `429 Too Many Requests` - Rate limited
-- `500 Internal Server Error` - Server error
-- `503 Service Unavailable` - Temporarily down
+- 2xx: Success (200 OK, 201 Created, 204 No Content)
+- 4xx: Client errors (400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Validation Error, 429 Rate Limited)
+- 5xx: Server errors (500 Internal Error, 503 Unavailable)
 
 ---
 
 ### 3. Consistent API Response Format
 
-```typescript
-// Success response
-{
-  "data": {
-    "id": "123",
-    "name": "John"
-  },
-  "meta": {
-    "timestamp": "2026-07-14T10:00:00Z"
-  }
-}
-
-// Error response
-{
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Invalid email format",
-    "details": [
-      {
-        "field": "email",
-        "message": "Must be a valid email"
-      }
-    ]
-  },
-  "meta": {
-    "timestamp": "2026-07-14T10:00:00Z",
-    "requestId": "abc-123"
-  }
-}
-
-// List response
-{
-  "data": [...],
-  "pagination": {
-    "page": 1,
-    "pageSize": 20,
-    "total": 100,
-    "totalPages": 5
-  }
-}
-```
+**Success:** Return data with optional metadata
+**Error:** Return error object with code, message, and optional details
+**List:** Include pagination metadata
 
 ---
 

@@ -196,142 +196,36 @@ interface ComponentProps {
 ### Component Patterns
 
 #### Composition Over Props
-
-```typescript
-// ❌ Too many props
-<Card 
-  title="Title"
-  subtitle="Subtitle"
-  showIcon={true}
-  iconName="star"
-  onIconClick={handleClick}
-/>
-
-// ✅ Composition
-<Card>
-  <Card.Header>
-    <Card.Title>Title</Card.Title>
-    <Card.Icon name="star" onClick={handleClick} />
-  </Card.Header>
-</Card>
-```
+Prefer component composition over many props. Build small focused components that compose together.
 
 #### Custom Hooks for Logic Reuse
-
-```typescript
-// Extract complex logic into hooks
-function useSegmentData(segmentId: string) {
-  const [data, setData] = useState<Segment | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
-
-  useEffect(() => {
-    // Fetch logic
-  }, [segmentId]);
-
-  return { data, loading, error };
-}
-```
+Extract reusable stateful logic into custom hooks.
 
 #### Controlled vs. Uncontrolled
-
-```typescript
-// Controlled - parent manages state
-<Input value={value} onChange={setValue} />
-
-// Uncontrolled - component manages own state
-<Input defaultValue={initialValue} ref={inputRef} />
-```
+- **Controlled**: Parent component manages state via props
+- **Uncontrolled**: Component manages own state internally
 
 ### Performance Optimization
 
 #### When to Memoize
-
-```typescript
-// ✅ Memoize expensive computations
-const sortedData = useMemo(
-  () => data.sort((a, b) => a.score - b.score),
-  [data]
-);
-
-// ❌ Don't memoize cheap operations
-const doubled = useMemo(() => value * 2, [value]); // Overkill
-```
+Use `useMemo` for expensive computations only. Don't memoize cheap operations.
 
 #### React.memo
-
-```typescript
-// ✅ Memoize components with expensive renders
-export const ExpensiveComponent = React.memo(({ data }) => {
-  // Complex rendering logic
-});
-
-// ❌ Don't memoize everything
-export const SimpleDiv = React.memo(({ text }) => <div>{text}</div>);
-```
+Memoize components with expensive renders. Avoid memoizing simple components unnecessarily.
 
 #### Code Splitting
-
-```typescript
-// Split routes
-const Dashboard = lazy(() => import('./Dashboard'));
-const Settings = lazy(() => import('./Settings'));
-
-// Split features
-const HeavyChart = lazy(() => import('./HeavyChart'));
-```
+Use `React.lazy()` to split routes and heavy features.
 
 ### Accessibility Patterns
 
 #### Semantic HTML
-
-```tsx
-// ✅ Semantic
-<nav>
-  <ul>
-    <li><a href="/">Home</a></li>
-  </ul>
-</nav>
-
-// ❌ Divs everywhere
-<div className="nav">
-  <div className="item" onClick={...}>Home</div>
-</div>
-```
+Use proper HTML elements (nav, button, a, etc.) instead of divs with click handlers.
 
 #### ARIA Attributes
-
-```tsx
-// Interactive non-button elements
-<div
-  role="button"
-  tabIndex={0}
-  onClick={handleClick}
-  onKeyPress={handleKeyPress}
-  aria-label="Close dialog"
->
-  ×
-</div>
-
-// Better: just use a button
-<button onClick={handleClick} aria-label="Close dialog">
-  ×
-</button>
-```
+Add ARIA labels and roles when semantic HTML isn't enough. Prefer semantic HTML over ARIA when possible.
 
 #### Focus Management
-
-```tsx
-// Trap focus in modal
-useEffect(() => {
-  const firstFocusable = modalRef.current?.querySelector('button');
-  firstFocusable?.focus();
-  
-  return () => {
-    previousFocusRef.current?.focus();
-  };
-}, [isOpen]);
-```
+Manage focus in modals and complex interactions. Return focus when dialogs close.
 
 ## Common Pitfalls
 

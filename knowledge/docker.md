@@ -7,147 +7,41 @@ Docker containerization patterns, best practices for building images, multi-stag
 
 ### Multi-Stage Builds
 
-```dockerfile
-# Stage 1: Build
-FROM node:20-alpine AS builder
+Use multiple FROM statements to separate build and production stages. Copy only necessary artifacts to final image.
 
-WORKDIR /app
-
-# Copy dependency files first (cache layer)
-COPY package.json pnpm-lock.yaml ./
-
-# Install dependencies
-RUN corepack enable pnpm && pnpm install --frozen-lockfile
-
-# Copy source code
-COPY . .
-
-# Build application
-RUN pnpm run build
-
-# Stage 2: Production
-FROM node:20-alpine AS production
-
-WORKDIR /app
-
-# Copy only production dependencies
-COPY package.json pnpm-lock.yaml ./
-RUN corepack enable pnpm && pnpm install --prod --frozen-lockfile
-
-# Copy built artifacts from builder
-COPY --from=builder /app/dist ./dist
-
-# Create non-root user
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nodejs -u 1001
-
-USER nodejs
-
-EXPOSE 3000
-
-CMD ["node", "dist/main.js"]
-```
+**Benefits:** Smaller image size, improved security, faster builds
 
 ### Layer Optimization
 
-```dockerfile
-# ❌ Bad: Invalidates cache on any file change
-FROM node:20-alpine
-WORKDIR /app
-COPY . .
-RUN npm install
-RUN npm run build
+❌ **Bad:** Copy all files first, then install dependencies (invalidates cache on any change)
 
-# ✅ Good: Separate layers, cache dependencies
-FROM node:20-alpine
-WORKDIR /app
-
-# 1. Dependencies layer (cached unless package.json changes)
-COPY package.json package-lock.json ./
-RUN npm ci
-
-# 2. Source code layer
-COPY . .
-
-# 3. Build layer
-RUN npm run build
-```
+✅ **Good:** Copy dependency files first, install, then copy source (caches dependencies layer)
 
 ### Security Hardening
 
-```dockerfile
-FROM node:20-alpine
-
-# Use specific version tag, not 'latest'
-# Alpine base for smaller size
-
-# Install security updates
-RUN apk update && apk upgrade && \
-    apk add --no-cache dumb-init
-
-# Create non-root user
-RUN addgroup -g 1001 -S appuser && \
-    adduser -S appuser -u 1001 -G appuser
-
-WORKDIR /app
-
-# Set ownership
-COPY --chown=appuser:appuser package.json ./
-RUN npm ci --only=production
-
-COPY --chown=appuser:appuser . .
-
-# Switch to non-root user
-USER appuser
-
-# Use dumb-init to handle signals properly
-ENTRYPOINT ["dumb-init", "--"]
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=40s \
-  CMD node healthcheck.js || exit 1
-
-CMD ["node", "server.js"]
-```
+**Best practices:**
+- Use specific version tags (not `latest`)
+- Use Alpine base images for smaller size
+- Install security updates
+- Create and use non-root user
+- Set proper file ownership
+- Use dumb-init for signal handling
+- Add health checks
+- Scan images for vulnerabilities
 
 ### .dockerignore
 
-```
-# .dockerignore
-node_modules
-npm-debug.log
-dist
-build
-.git
-.gitignore
-.env
-.env.*
-*.md
-.vscode
-.idea
-coverage
-.DS_Store
-Dockerfile
-docker-compose.yml
-```
+Exclude unnecessary files from build context:
+- node_modules, build artifacts
+- .git, .env files
+- Documentation, IDE configs
+- Test files and coverage reports
 
 ## Docker Compose
 
 ### Development Setup
 
-```yaml
-# docker-compose.yml
-version: '3.8'
-
-services:
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
-    ports:
-      - "3000:3000"
-    volumes:
-      # Mount source code for hot reload
+Orchestrate multi-container development environments with hot reload, volume mounts, and service dependencies.
       - ./src:/app/src
       # Use named volume for node_modules
       - node_modules:/app/node_modules

@@ -122,32 +122,9 @@ Consider:
 - Team capacity
 ```
 
-**Example Breakdown (React 16 → 18):**
-```markdown
-## Phase 1: Preparation (Week 1-2)
-**Goal:** Set up foundation, no user impact
+**Example Breakdown:**
 
-- [ ] Audit dependencies (identify incompatible packages)
-- [ ] Create migration runbook
-- [ ] Set up staging environment with React 18
-- [ ] Add feature flag for new rendering mode
-- [ ] Train team on React 18 changes
-
-**Risks:** None (no production changes)
-**Owner:** @alice
-
----
-
-## Phase 2: Update Build System (Week 3)
-**Goal:** Upgrade tooling, still using React 16
-
-- [ ] Upgrade Webpack to v5
-- [ ] Update ESLint rules for React 18
-- [ ] Update TypeScript to 4.9+
-- [ ] Verify builds work
-
-**Risks:** Low (can rollback easily)
-**Owner:** @bob
+Phases should be logical groupings with clear goals, owners, and risk assessment. Break work into incremental milestones that deliver value and allow rollback.
 
 ---
 

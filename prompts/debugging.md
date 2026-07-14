@@ -53,50 +53,9 @@ Please help me:
 
 ---
 
-## Example Usage
-
-```
-Load my profile from ~/.ai/PROFILE.md
-
-## Symptoms
-Users report slow page loads (5-10 seconds) on the dashboard after we deployed
-the new segment evaluation feature yesterday.
-
-## Expected Behavior
-Dashboard should load in < 1 second
-
-## Environment
-- **Platform:** Production (AWS)
-- **Users affected:** ~20% of users
-- **Started:** Yesterday 3pm after deploy
-
-## Evidence
-
-### Logs
-```
-2026-07-14T10:23:45 INFO Segment evaluation started user=123
-2026-07-14T10:23:52 INFO Segment evaluation completed user=123 duration=7234ms
-```
-
-### Metrics
-- P95 response time: 7.2s (was 800ms before deploy)
-- Database query count per request: 150 (was 10 before)
-
-## What I've Tried
-- Checked database slow query log - seeing N+1 query pattern
-- Checked APM traces - 95% of time spent in segment evaluation
-- Rolled back partially but issue persists
-
-## Context
-We added real-time segment evaluation to the dashboard. Each user can be in
-100+ segments. We check membership in all segments on page load.
-
-Please help diagnose the root cause and suggest fixes.
-```
-
----
-
 ## For Performance Issues
+
+Include metrics, traces, and profiling data. Specify what changed recently.
 
 ```
 Load my profile from ~/.ai/PROFILE.md

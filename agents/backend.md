@@ -110,38 +110,27 @@ Build robust, scalable backend systems. Design clean APIs, handle data consisten
 **Request:**
 ```json
 {
-  "name": "string",
-  "type": "enum",
-  "metadata": {}
+  "field": "type"
 }
 ```
 
 **Response:** `201 Created`
 ```json
 {
-  "id": "uuid",
-  "name": "string",
-  "createdAt": "iso8601",
-  "status": "pending"
+  "id": "string",
+  "status": "string"
 }
 ```
 
 **Errors:**
 - `400 Bad Request` - Invalid input
-  ```json
-  {
-    "error": "INVALID_INPUT",
-    "message": "Field 'name' is required",
-    "field": "name"
-  }
-  ```
 - `409 Conflict` - Resource already exists
 - `429 Too Many Requests` - Rate limit exceeded
 - `503 Service Unavailable` - Temporary failure, retry
 
-**Idempotency:** Yes, using `Idempotency-Key` header
+**Idempotency:** Yes/No, [details]
 
-**Rate Limit:** 100 requests/minute per user
+**Rate Limit:** [limit details]
 
 ---
 
@@ -149,43 +138,23 @@ Build robust, scalable backend systems. Design clean APIs, handle data consisten
 **Purpose:** Fetch resource by ID
 
 **Response:** `200 OK`
-```json
-{
-  "id": "uuid",
-  "name": "string",
-  "status": "active|pending|failed"
-}
-```
 
 **Errors:**
 - `404 Not Found` - Resource doesn't exist
 - `410 Gone` - Resource was deleted
 
-**Caching:** `Cache-Control: max-age=300`
+**Caching:** [caching strategy]
 
 ---
 
 ### Authentication
-`Authorization: Bearer <token>`
+[Authentication method]
 
 ### Versioning
-- URL-based: `/api/v1/`, `/api/v2/`
-- Sunset old versions with 6-month notice
-- `Sunset` header indicates deprecation date
+[Versioning strategy]
 
 ### Pagination
-```
-GET /api/v1/resources?limit=20&cursor=abc123
-
-Response:
-{
-  "data": [...],
-  "pagination": {
-    "next": "xyz789",
-    "hasMore": true
-  }
-}
-```
+[Pagination approach]
 ```
 
 ### For Database Design
@@ -195,27 +164,25 @@ Response:
 
 ### Tables
 
-#### `users`
+#### `table_name`
 ```sql
-CREATE TABLE users (
+CREATE TABLE table_name (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  email VARCHAR(255) UNIQUE NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  -- fields here
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_name ON table_name(field);
 ```
 
 **Access Patterns:**
-- Find by email (login): `SELECT * FROM users WHERE email = ?`
-- Find by ID (profile): `SELECT * FROM users WHERE id = ?`
+- [Pattern 1]: [Query description]
+- [Pattern 2]: [Query description]
 
 **Indexes:**
-- Primary key on `id` (automatic)
-- Unique index on `email` (for fast lookups + constraint)
+- [Index purpose and rationale]
 
-**Growth:** ~1000 new users/day, 500k total expected
+**Growth:** [Expected data growth]
 
 ---
 

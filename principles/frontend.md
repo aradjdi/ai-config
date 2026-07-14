@@ -97,58 +97,22 @@ React, TypeScript, and modern frontend best practices.
   <UserBio>{user.bio}</UserBio>
 </UserProfile>
 
-// ❌ God component
-<User data={everything} />
-```
-
 ---
 
 ## React Best Practices
 
 ### Component Structure
 
-```tsx
-// 1. Imports (external, internal, types, styles)
-import { useState, useEffect } from 'react';
-import { Button } from '@/components';
-import type { User } from './types';
-import styles from './UserCard.module.css';
+**Order:**
+1. Imports (external, internal, types, styles)
+2. Types/interfaces
+3. Component with hooks, handlers, render logic
 
-// 2. Types
-interface UserCardProps {
-  user: User;
-  onEdit: (id: string) => void;
-}
-
-// 3. Component
-export function UserCard({ user, onEdit }: UserCardProps) {
-  // a. Hooks (state, effects, context)
-  const [isEditing, setIsEditing] = useState(false);
-  
-  useEffect(() => {
-    // Effect logic
-  }, []);
-  
-  // b. Event handlers
-  const handleEdit = () => {
-    setIsEditing(true);
-    onEdit(user.id);
-  };
-  
-  // c. Render helpers
-  const renderActions = () => (
-    <Button onClick={handleEdit}>Edit</Button>
-  );
-  
-  // d. Main render
-  return (
-    <div className={styles.card}>
-      <h2>{user.name}</h2>
-      {renderActions()}
-    </div>
-  );
-}
-```
+**Within component:**
+- a. Hooks (state, effects, context)
+- b. Event handlers
+- c. Render helpers
+- d. Main return/render
 
 ---
 
@@ -172,83 +136,28 @@ export function UserCard({ user, onEdit }: UserCardProps) {
 ### Hooks Rules
 
 **1. Only call at top level**
-```tsx
-// ❌ Don't do this
-if (condition) {
-  useEffect(() => {}, []);
-}
-
-// ✅ Do this
-useEffect(() => {
-  if (condition) {
-    // Effect logic
-  }
-}, [condition]);
-```
+Don't call hooks conditionally. Use conditions inside hooks instead.
 
 **2. Custom hooks for reusable logic**
-```tsx
-// ✅ Custom hook
-function useUser(userId: string) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  
-  useEffect(() => {
-    fetchUser(userId).then(setUser).finally(() => setLoading(false));
-  }, [userId]);
-  
-  return { user, loading };
+Extract stateful logic into custom hooks for reusability.
 }
 ```
 
 **3. Memoize expensive computations**
-```tsx
-const sortedUsers = useMemo(
-  () => users.sort((a, b) => a.name.localeCompare(b.name)),
-  [users]
-);
-```
+Use `useMemo` for costly calculations that depend on specific values.
 
 ---
 
 ### Performance Optimization
 
 **1. Avoid unnecessary re-renders**
-```tsx
-// ✅ Memoize components
-const UserCard = memo(({ user }: { user: User }) => {
-  return <div>{user.name}</div>;
-});
-
-// ✅ Memoize callbacks
-const handleClick = useCallback(() => {
-  doSomething(id);
-}, [id]);
-```
+Use `React.memo`, `useCallback`, and `useMemo` strategically.
 
 **2. Virtualize long lists**
-```tsx
-import { VirtualList } from 'react-window';
-
-<VirtualList
-  height={600}
-  itemCount={users.length}
-  itemSize={50}
->
-  {({ index, style }) => (
-    <UserCard user={users[index]} style={style} />
-  )}
-</VirtualList>
-```
+Use libraries like `react-window` for lists with many items.
 
 **3. Code split routes**
-```tsx
-const Dashboard = lazy(() => import('./Dashboard'));
-
-<Suspense fallback={<Spinner />}>
-  <Dashboard />
-</Suspense>
-```
+Lazy load route components with `React.lazy()` and `Suspense`.
 
 ---
 
@@ -256,58 +165,22 @@ const Dashboard = lazy(() => import('./Dashboard'));
 
 ### Type Everything
 
-```tsx
-// ✅ Props interface
-interface ButtonProps {
-  variant: 'primary' | 'secondary';
-  onClick: () => void;
-  children: React.ReactNode;
-}
-
-// ✅ API response types
-interface UserResponse {
-  data: User;
-  error?: string;
-}
-
-// ✅ Event handlers
-const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  setValue(e.target.value);
-};
-```
+Define interfaces for props, API responses, and event handlers. Avoid implicit `any`.
 
 ---
 
 ### Avoid `any`
 
-```tsx
-// ❌ Loses type safety
-const data: any = await fetch();
-
-// ✅ Type the response
-interface ApiResponse {
-  users: User[];
-}
-const data: ApiResponse = await fetch();
-```
+Type API responses and data properly instead of using `any`.
 
 ---
 
 ### Use Utility Types
 
-```tsx
-// Pick subset of properties
-type UserPreview = Pick<User, 'id' | 'name' | 'avatar'>;
-
-// Make all properties optional
-type PartialUser = Partial<User>;
-
-// Make all properties readonly
-type ImmutableUser = Readonly<User>;
-
-// Extract prop types
-type ButtonVariant = ComponentProps<typeof Button>['variant'];
-```
+- `Pick<T, K>` - Select subset of properties
+- `Partial<T>` - Make properties optional
+- `Readonly<T>` - Make immutable
+- `ComponentProps<typeof Component>` - Extract component prop types
 
 ---
 
@@ -315,47 +188,19 @@ type ButtonVariant = ComponentProps<typeof Button>['variant'];
 
 ### CSS Modules (Preferred)
 
-```tsx
-// UserCard.module.css
-.card {
-  padding: 1rem;
-  border-radius: 8px;
-}
+Scope styles to components with `.module.css` files.
 
-// UserCard.tsx
-import styles from './UserCard.module.css';
-
-<div className={styles.card}>...</div>
-```
-
-**Pros:**
-- Scoped by default
-- Type-safe with TypeScript
-- No runtime cost
-- Familiar CSS syntax
+**Pros:** Scoped by default, type-safe, no runtime cost, familiar syntax
 
 ---
 
 ### CSS-in-JS (When Needed)
 
-```tsx
-// Use for dynamic styles
-const Button = styled.button<{ $primary?: boolean }>`
-  background: ${props => props.$primary ? 'blue' : 'gray'};
-  padding: 0.5rem 1rem;
-`;
-```
-
-**Use when:**
-- Styles depend on props
-- Theme switching
-- Complex dynamic styles
+Use for dynamic styles that depend on props or theme.
 
 ---
 
 ### Utility Classes (Tailwind)
-
-```tsx
 <div className="flex items-center gap-4 p-4 rounded-lg">
   <Avatar />
   <UserName />

@@ -33,28 +33,7 @@ Caching patterns and strategies for improving application performance, reducing 
 
 ### Cache-Aside (Lazy Loading)
 
-```typescript
-async function getUser(userId: string): Promise<User> {
-  const cacheKey = `user:${userId}`;
-  
-  // 1. Try cache first
-  const cached = await redis.get(cacheKey);
-  if (cached) {
-    return JSON.parse(cached);
-  }
-  
-  // 2. Cache miss: Load from database
-  const user = await db.users.findById(userId);
-  if (!user) {
-    throw new Error('User not found');
-  }
-  
-  // 3. Store in cache
-  await redis.setex(cacheKey, 3600, JSON.stringify(user)); // 1 hour
-  
-  return user;
-}
-```
+Application checks cache first, loads from DB on miss, then stores in cache.
 
 **Pros:**
 - Simple to implement
@@ -67,87 +46,15 @@ async function getUser(userId: string): Promise<User> {
 
 ### Read-Through Cache
 
-```typescript
-class UserCache {
-  constructor(
-    private redis: Redis,
-    private db: Database
-  ) {}
-  
-  async get(userId: string): Promise<User> {
-    const cacheKey = `user:${userId}`;
-    
-    // Cache handles loading from DB automatically
-    return this.getOrLoad(cacheKey, () => this.db.users.findById(userId));
-  }
-  
-  private async getOrLoad<T>(
-    key: string,
-    loader: () => Promise<T>
-  ): Promise<T> {
-    const cached = await this.redis.get(key);
-    if (cached) {
-      return JSON.parse(cached);
-    }
-    
-    const value = await loader();
-    await this.redis.setex(key, 3600, JSON.stringify(value));
-    
-    return value;
-  }
-}
-```
+Cache layer abstracts data loading - application always reads from cache, cache loads from DB automatically when needed.
 
 ### Write-Through Cache
 
-```typescript
-async function updateUser(userId: string, data: Partial<User>) {
-  // 1. Update database
-  const user = await db.users.update(userId, data);
-  
-  // 2. Update cache
-  const cacheKey = `user:${userId}`;
-  await redis.setex(cacheKey, 3600, JSON.stringify(user));
-  
-  return user;
-}
-```
+Writes go to cache and database synchronously. Cache always consistent with DB.
 
 ### Write-Behind (Write-Back) Cache
 
-```typescript
-// Queue writes, persist asynchronously
-class WriteBehindCache {
-  private writeQueue: Map<string, any> = new Map();
-  private flushInterval = 5000; // 5 seconds
-  
-  constructor(private redis: Redis, private db: Database) {
-    setInterval(() => this.flush(), this.flushInterval);
-  }
-  
-  async set(key: string, value: any) {
-    // 1. Write to cache immediately
-    await this.redis.setex(key, 3600, JSON.stringify(value));
-    
-    // 2. Queue for DB write
-    this.writeQueue.set(key, value);
-  }
-  
-  private async flush() {
-    if (this.writeQueue.size === 0) return;
-    
-    const writes = Array.from(this.writeQueue.entries());
-    this.writeQueue.clear();
-    
-    // Batch write to DB
-    await this.db.transaction(async (trx) => {
-      for (const [key, value] of writes) {
-        await trx.users.upsert(value);
-      }
-    });
-  }
-}
-```
+Writes go to cache immediately, queued for async DB persistence. Fast writes, risk of data loss if cache fails before flush.
 
 **Warning:** Risk of data loss if cache fails before flush.
 

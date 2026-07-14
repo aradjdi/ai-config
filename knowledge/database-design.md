@@ -11,143 +11,54 @@ Database schema design, normalization, indexing strategies, query optimization, 
 - Atomic values (no arrays, no comma-separated values)
 - Each column contains only one value
 
-```sql
--- ❌ Bad: Violates 1NF
-CREATE TABLE users (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(100),
-  emails VARCHAR(500)  -- 'john@example.com, jane@example.com'
-);
-
--- ✅ Good: Normalized
-CREATE TABLE users (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(100)
-);
-
-CREATE TABLE user_emails (
-  id SERIAL PRIMARY KEY,
-  user_id INT REFERENCES users(id),
-  email VARCHAR(255) UNIQUE NOT NULL
-);
-```
-
 #### Second Normal Form (2NF)
 - Must be in 1NF
 - No partial dependencies (all non-key attributes depend on entire primary key)
-
-```sql
--- ❌ Bad: Violates 2NF
-CREATE TABLE order_items (
-  order_id INT,
-  product_id INT,
-  product_name VARCHAR(100),  -- Depends only on product_id
-  product_price DECIMAL,      -- Depends only on product_id
-  quantity INT,
-  PRIMARY KEY (order_id, product_id)
-);
-
--- ✅ Good: 2NF
-CREATE TABLE orders (
-  id SERIAL PRIMARY KEY,
-  customer_id INT REFERENCES customers(id),
-  created_at TIMESTAMP DEFAULT NOW()
-);
-
-CREATE TABLE products (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(100),
-  price DECIMAL(10, 2)
-);
-
-CREATE TABLE order_items (
-  id SERIAL PRIMARY KEY,
-  order_id INT REFERENCES orders(id),
-  product_id INT REFERENCES products(id),
-  quantity INT NOT NULL,
-  price_at_time DECIMAL(10, 2)  -- Snapshot of price when ordered
-);
-```
+- Split tables so each non-key column depends on the full primary key
 
 #### Third Normal Form (3NF)
 - Must be in 2NF
 - No transitive dependencies (non-key attributes depend only on primary key)
-
-```sql
--- ❌ Bad: Violates 3NF
-CREATE TABLE employees (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(100),
-  department_id INT,
-  department_name VARCHAR(100),  -- Depends on department_id, not id
-  department_head VARCHAR(100)   -- Depends on department_id, not id
-);
-
--- ✅ Good: 3NF
-CREATE TABLE employees (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(100),
-  department_id INT REFERENCES departments(id)
-);
-
-CREATE TABLE departments (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(100),
-  head_id INT REFERENCES employees(id)
-);
-```
+- Remove columns that depend on other non-key columns
 
 ### Denormalization
 
-When to denormalize for performance:
+When to denormalize for performance: cache computed values or frequently joined data. Maintain cached values with triggers or application logic.
 
-```sql
--- Normalized (requires JOIN)
-SELECT u.name, COUNT(o.id) as order_count
-FROM users u
-LEFT JOIN orders o ON o.user_id = u.id
-GROUP BY u.id, u.name;
-
--- Denormalized (faster read)
-CREATE TABLE users (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(100),
-  order_count INT DEFAULT 0  -- Cached count
-);
-
--- Update with trigger
-CREATE OR REPLACE FUNCTION update_order_count()
-RETURNS TRIGGER AS $$
-BEGIN
-  IF TG_OP = 'INSERT' THEN
-    UPDATE users SET order_count = order_count + 1 WHERE id = NEW.user_id;
-  ELSIF TG_OP = 'DELETE' THEN
-    UPDATE users SET order_count = order_count - 1 WHERE id = OLD.user_id;
-  END IF;
-  RETURN NULL;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER maintain_order_count
-AFTER INSERT OR DELETE ON orders
-FOR EACH ROW EXECUTE FUNCTION update_order_count();
-```
+**Trade-off:** Faster reads vs. more complex writes and potential inconsistency.
 
 ## Data Types
 
 ### Choosing the Right Type
 
-```sql
--- ✅ Good: Appropriate types
-CREATE TABLE users (
-  id BIGSERIAL PRIMARY KEY,           -- Auto-incrementing 64-bit integer
-  uuid UUID DEFAULT gen_random_uuid(), -- UUID for external references
-  email VARCHAR(255) NOT NULL,        -- Variable length string
-  is_active BOOLEAN DEFAULT true,     -- Boolean
-  birth_date DATE,                    -- Date only
-  created_at TIMESTAMPTZ DEFAULT NOW(), -- Timestamp with timezone
-  metadata JSONB,                     -- Structured data
-  tags TEXT[]                         -- Array of strings
+Use appropriate data types:
+- **IDs**: BIGSERIAL for auto-increment, UUID for distributed systems
+- **Strings**: VARCHAR(n) for variable length, TEXT for long content
+- **Booleans**: BOOLEAN
+- **Dates**: DATE for dates, TIMESTAMPTZ for timestamps with timezone
+- **Structured data**: JSONB for flexible schemas
+- **Arrays**: Type[] for lists
+
+## Indexing
+
+### When to Index
+
+- Columns in WHERE clauses
+- Foreign key columns
+- Columns in JOIN conditions
+- Columns in ORDER BY
+- Columns in GROUP BY
+
+### Index Types
+
+- **B-tree** (default): Most common, supports range queries
+- **Hash**: Equality only, faster for exact matches
+- **GIN**: Arrays, JSONB, full-text search
+- **GiST**: Geometric data, ranges
+
+### Analyzing Index Usage
+
+Use EXPLAIN ANALYZE to verify indexes are used. Monitor unused indexes and their size.
 );
 
 -- ❌ Bad: Wrong types
@@ -258,51 +169,17 @@ ORDER BY pg_relation_size(indexrelid) DESC;
 
 ### Avoiding N+1 Queries
 
-```sql
--- ❌ Bad: N+1 queries
--- 1 query for users
-SELECT * FROM users;
+❌ **Bad:** Execute 1 query for main data, then N queries for related data
 
--- Then N queries for each user's orders
-SELECT * FROM orders WHERE user_id = 1;
-SELECT * FROM orders WHERE user_id = 2;
--- ...
-
--- ✅ Good: Single query with JOIN
-SELECT
-  u.id,
-  u.name,
-  o.id as order_id,
-  o.total
-FROM users u
-LEFT JOIN orders o ON o.user_id = u.id;
-```
+✅ **Good:** Use JOINs or batched queries to fetch related data efficiently
 
 ### Using CTEs
 
-```sql
--- Complex query with CTEs (Common Table Expressions)
-WITH active_users AS (
-  SELECT id, name, email
-  FROM users
-  WHERE is_active = true
-),
-recent_orders AS (
-  SELECT user_id, COUNT(*) as order_count
-  FROM orders
-  WHERE created_at > NOW() - INTERVAL '30 days'
-  GROUP BY user_id
-)
-SELECT
-  u.name,
-  u.email,
-  COALESCE(o.order_count, 0) as recent_orders
-FROM active_users u
-LEFT JOIN recent_orders o ON o.user_id = u.id
-ORDER BY o.order_count DESC NULLS LAST;
-```
+Common Table Expressions (CTEs) with `WITH` clause improve readability for complex queries by breaking them into named subqueries.
 
 ### Window Functions
+
+Perform calculations across rows related to the current row without grouping (e.g., running totals, rankings).
 
 ```sql
 -- Ranking

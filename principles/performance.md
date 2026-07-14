@@ -54,50 +54,25 @@ Optimization, profiling, and scale.
 ### Frontend
 
 **Chrome DevTools:**
-- Performance tab → Record page load
-- Network tab → Analyze requests
-- Lighthouse → Generate report
+- Performance tab - Record page load
+- Network tab - Analyze requests
+- Lighthouse - Generate report
 
 **Webpack Bundle Analyzer:**
-```bash
-npm install --save-dev webpack-bundle-analyzer
-npx webpack-bundle-analyzer build/stats.json
-```
+Analyze bundle composition and identify large dependencies
 
 **Core Web Vitals:**
-```typescript
-import { getCLS, getFID, getFCP, getLCP, getTTFB } from 'web-vitals';
-
-getCLS(console.log);
-getFID(console.log);
-getFCP(console.log);
-getLCP(console.log);
-getTTFB(console.log);
-```
+Measure CLS, FID, FCP, LCP, TTFB metrics
 
 ---
 
 ### Backend
 
 **Node.js Profiling:**
-```bash
-# CPU profiling
-node --prof app.js
-node --prof-process isolate-*.log > profile.txt
-
-# Memory profiling
-node --inspect app.js
-# Open chrome://inspect
-```
+Use --prof flag for CPU profiling, --inspect for memory profiling
 
 **Query Analysis:**
-```sql
--- PostgreSQL
-EXPLAIN ANALYZE SELECT * FROM users WHERE email = 'test@example.com';
-
--- See slow queries
-SELECT query, calls, total_time, mean_time
-FROM pg_stat_statements
+Use EXPLAIN ANALYZE to understand query plans and identify slow queries
 ORDER BY total_time DESC
 LIMIT 10;
 ```

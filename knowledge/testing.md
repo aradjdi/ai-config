@@ -5,149 +5,29 @@ Comprehensive testing strategies for modern web applications, covering unit test
 
 ## Testing Pyramid
 
-```
-        /\
-       /E2E\      Few, slow, expensive
-      /------\
-     /Integr.\   More, moderate
-    /----------\
-   /   Unit     \ Many, fast, cheap
-  /--------------\
-```
-
 **Goal:** Many fast unit tests, moderate integration tests, few E2E tests.
+
+- **Unit (70%):** Many, fast, cheap - test individual functions/components
+- **Integration (20%):** More, moderate - test interaction between units
+- **E2E (10%):** Few, slow, expensive - test critical user flows
 
 ## Unit Testing
 
 ### Jest Basics
 
-```typescript
-// sum.ts
-export function sum(a: number, b: number): number {
-  return a + b;
-}
-
-// sum.test.ts
-import { sum } from './sum';
-
-describe('sum', () => {
-  it('should add two numbers', () => {
-    expect(sum(2, 3)).toBe(5);
-  });
-  
-  it('should handle negative numbers', () => {
-    expect(sum(-1, 1)).toBe(0);
-  });
-  
-  it('should handle zero', () => {
-    expect(sum(0, 5)).toBe(5);
-  });
-});
-```
+Write focused tests for pure functions. Test inputs and expected outputs.
 
 ### Testing React Components
 
-```typescript
-// Button.tsx
-export function Button({ onClick, children, disabled }: ButtonProps) {
-  return (
-    <button onClick={onClick} disabled={disabled}>
-      {children}
-    </button>
-  );
-}
-
-// Button.test.tsx
-import { render, screen, fireEvent } from '@testing-library/react';
-import { Button } from './Button';
-
-describe('Button', () => {
-  it('should render children', () => {
-    render(<Button>Click me</Button>);
-    expect(screen.getByText('Click me')).toBeInTheDocument();
-  });
-  
-  it('should call onClick when clicked', () => {
-    const handleClick = jest.fn();
-    render(<Button onClick={handleClick}>Click me</Button>);
-    
-    fireEvent.click(screen.getByText('Click me'));
-    
-    expect(handleClick).toHaveBeenCalledTimes(1);
-  });
-  
-  it('should not call onClick when disabled', () => {
-    const handleClick = jest.fn();
-    render(<Button onClick={handleClick} disabled>Click me</Button>);
-    
-    fireEvent.click(screen.getByText('Click me'));
-    
-    expect(handleClick).not.toHaveBeenCalled();
-  });
-});
-```
+Use @testing-library/react to test component behavior from user perspective. Test what users see and interact with, not implementation details.
 
 ### Testing Hooks
 
-```typescript
-// useCounter.ts
-import { useState } from 'react';
-
-export function useCounter(initialValue = 0) {
-  const [count, setCount] = useState(initialValue);
-  
-  const increment = () => setCount(c => c + 1);
-  const decrement = () => setCount(c => c - 1);
-  const reset = () => setCount(initialValue);
-  
-  return { count, increment, decrement, reset };
-}
-
-// useCounter.test.ts
-import { renderHook, act } from '@testing-library/react';
-import { useCounter } from './useCounter';
-
-describe('useCounter', () => {
-  it('should initialize with default value', () => {
-    const { result } = renderHook(() => useCounter());
-    expect(result.current.count).toBe(0);
-  });
-  
-  it('should initialize with custom value', () => {
-    const { result } = renderHook(() => useCounter(10));
-    expect(result.current.count).toBe(10);
-  });
-  
-  it('should increment', () => {
-    const { result } = renderHook(() => useCounter());
-    
-    act(() => {
-      result.current.increment();
-    });
-    
-    expect(result.current.count).toBe(1);
-  });
-  
-  it('should reset to initial value', () => {
-    const { result } = renderHook(() => useCounter(5));
-    
-    act(() => {
-      result.current.increment();
-      result.current.increment();
-      result.current.reset();
-    });
-    
-    expect(result.current.count).toBe(5);
-  });
-});
-```
+Use @testing-library/react's `renderHook` and `act` to test custom hooks in isolation.
 
 ### Testing Async Code
 
-```typescript
-// userService.ts
-export async function fetchUser(id: string): Promise<User> {
-  const response = await fetch(`/api/users/${id}`);
+Handle promises and async/await in tests. Use waitFor or findBy queries for async updates.
   if (!response.ok) throw new Error('User not found');
   return response.json();
 }

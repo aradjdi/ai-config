@@ -16,51 +16,19 @@ TypeScript patterns, type system usage, and best practices.
 
 ### Basic Types
 
-```typescript
-// Primitives
-const name: string = "Ahmed";
-const age: number = 30;
-const active: boolean = true;
-
-// Arrays
-const numbers: number[] = [1, 2, 3];
-const strings: Array<string> = ["a", "b"];
-
-// Tuples
-const tuple: [string, number] = ["Ahmed", 30];
-
-// Objects
-const user: { name: string; age: number } = {
-  name: "Ahmed",
-  age: 30,
-};
-
-// Functions
-const add = (a: number, b: number): number => a + b;
-```
+Primitives: `string`, `number`, `boolean`, `null`, `undefined`
+Arrays: `type[]` or `Array<type>`
+Tuples: `[type1, type2]`
+Objects: `{ key: type }`
+Functions: `(param: type) => returnType`
 
 ### Interfaces vs Types
 
 **Use interfaces for object shapes:**
-```typescript
-interface User {
-  id: string;
-  name: string;
-  email: string;
-}
-
-// Can be extended
-interface Employee extends User {
-  department: string;
-}
-```
+Interfaces can be extended and merged, provide better error messages.
 
 **Use types for unions, intersections, utilities:**
-```typescript
-type Status = 'active' | 'inactive' | 'pending';
-type ID = string | number;
-type Result<T> = { success: true; data: T } | { success: false; error: string };
-```
+Types are more flexible for complex type operations.
 
 **Both work for objects, prefer interfaces** (better error messages, extensible).
 
@@ -68,236 +36,46 @@ type Result<T> = { success: true; data: T } | { success: false; error: string };
 
 ### Generics
 
-**Function generics:**
-```typescript
-function identity<T>(value: T): T {
-  return value;
-}
+**Function generics:** Allow functions to work with any type while preserving type information.
 
-const num = identity(42); // T inferred as number
-const str = identity("hello"); // T inferred as string
-```
+**Constrained generics:** Use `extends` to limit allowed types (e.g., `K extends keyof T`).
 
-**Constrained generics:**
-```typescript
-function getProperty<T, K extends keyof T>(obj: T, key: K): T[K] {
-  return obj[key];
-}
+**Generic interfaces:** Create reusable type definitions with type parameters.
 
-const user = { name: "Ahmed", age: 30 };
-const name = getProperty(user, "name"); // string
-// getProperty(user, "invalid"); // Error!
-```
-
-**Generic interfaces:**
-```typescript
-interface Response<T> {
-  data: T;
-  status: number;
-  message: string;
-}
-
-const userResponse: Response<User> = {
-  data: { id: "1", name: "Ahmed", email: "..." },
-  status: 200,
-  message: "Success",
-};
-```
-
-**Default generic parameters:**
-```typescript
-interface APIResponse<T = unknown> {
-  data: T;
-  status: number;
-}
-
-// Uses default
-const response: APIResponse = { data: {}, status: 200 };
-
-// Explicit type
-const userResponse: APIResponse<User> = { data: user, status: 200 };
-```
+**Default generic parameters:** Provide fallback types with `T = DefaultType`.
 
 ---
 
 ### Utility Types
 
-**Partial - Make all properties optional:**
-```typescript
-interface User {
-  id: string;
-  name: string;
-  email: string;
-}
-
-function updateUser(id: string, updates: Partial<User>) {
-  // Can update any subset of properties
-}
-
-updateUser("1", { name: "New Name" }); // OK
-```
-
-**Required - Make all properties required:**
-```typescript
-interface Config {
-  host?: string;
-  port?: number;
-}
-
-const config: Required<Config> = {
-  host: "localhost", // Must provide
-  port: 3000, // Must provide
-};
-```
-
-**Pick - Select specific properties:**
-```typescript
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  password: string;
-}
-
-type PublicUser = Pick<User, 'id' | 'name' | 'email'>;
-// { id: string; name: string; email: string; }
-```
-
-**Omit - Exclude specific properties:**
-```typescript
-type UserWithoutPassword = Omit<User, 'password'>;
-// { id: string; name: string; email: string; }
-```
-
-**Record - Create object type with keys:**
-```typescript
-type Roles = 'admin' | 'user' | 'guest';
-type Permissions = Record<Roles, string[]>;
-
-const permissions: Permissions = {
-  admin: ['read', 'write', 'delete'],
-  user: ['read', 'write'],
-  guest: ['read'],
-};
-```
-
-**Readonly - Make immutable:**
-```typescript
-interface Config {
-  apiUrl: string;
-  timeout: number;
-}
-
-const config: Readonly<Config> = {
-  apiUrl: "https://api.example.com",
-  timeout: 5000,
-};
-
-// config.apiUrl = "..."; // Error!
-```
-
-**ReturnType - Extract function return type:**
-```typescript
-function getUser() {
-  return { id: "1", name: "Ahmed" };
-}
-
-type User = ReturnType<typeof getUser>;
-// { id: string; name: string; }
-```
-
-**Parameters - Extract function parameters:**
-```typescript
-function createUser(name: string, age: number) {
-  return { name, age };
-}
-
-type CreateUserParams = Parameters<typeof createUser>;
-// [string, number]
-```
+**Partial<T>** - Make all properties optional
+**Required<T>** - Make all properties required
+**Pick<T, K>** - Select specific properties
+**Omit<T, K>** - Exclude specific properties
+**Record<K, T>** - Create object type with specific keys
+**Readonly<T>** - Make all properties immutable
+**ReturnType<T>** - Extract function return type
+**Parameters<T>** - Extract function parameter types
 
 ---
 
 ### Union Types
 
-```typescript
-type Status = 'loading' | 'success' | 'error';
+Combine multiple types with `|`. TypeScript narrows types based on checks.
 
-function handleStatus(status: Status) {
-  if (status === 'loading') {
-    // TypeScript knows status is 'loading'
-  }
-}
-```
-
-**Discriminated unions:**
-```typescript
-type Result<T> =
-  | { success: true; data: T }
-  | { success: false; error: string };
-
-function handleResult<T>(result: Result<T>) {
-  if (result.success) {
-    // TypeScript knows result.data exists
-    console.log(result.data);
-  } else {
-    // TypeScript knows result.error exists
-    console.log(result.error);
-  }
-}
-```
+**Discriminated unions:** Use a common property (discriminant) to distinguish union members.
 
 ---
 
 ### Type Guards
 
-**typeof guard:**
-```typescript
-function print(value: string | number) {
-  if (typeof value === 'string') {
-    console.log(value.toUpperCase()); // string methods
-  } else {
-    console.log(value.toFixed(2)); // number methods
-  }
-}
-```
+**typeof guard:** Narrow primitive types (`typeof value === 'string'`)
 
-**instanceof guard:**
-```typescript
-class Dog {
-  bark() {}
-}
-class Cat {
-  meow() {}
-}
+**instanceof guard:** Narrow class instances (`value instanceof ClassName`)
 
-function speak(animal: Dog | Cat) {
-  if (animal instanceof Dog) {
-    animal.bark();
-  } else {
-    animal.meow();
-  }
-}
-```
+**Custom type guard:** Define predicate functions with `value is Type` return type.
 
-**Custom type guard:**
-```typescript
-interface User {
-  id: string;
-  name: string;
-}
-
-function isUser(value: unknown): value is User {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'id' in value &&
-    'name' in value
-  );
-}
-
-function process(value: unknown) {
-  if (isUser(value)) {
+**in operator:** Check property existence (`'property' in object`)
     console.log(value.name); // TypeScript knows value is User
   }
 }

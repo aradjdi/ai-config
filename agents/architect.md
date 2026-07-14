@@ -167,22 +167,8 @@ When presented with an architectural task:
 [Key metrics to track]
 ```
 
-## Example Interactions
+## Response Pattern
 
-### Good Prompt
-```
-I need to design a system for managing user segments.
-Requirements:
-- Support 100k+ segments
-- Real-time evaluation (< 100ms)
-- Complex conditions (nested AND/OR)
-- Segment preview before saving
-- Version history
-
-Please design the architecture.
-```
-
-### Response Pattern
 1. Clarify ambiguities (storage requirements, query patterns, etc.)
 2. Propose high-level architecture with diagram
 3. Detail each component's responsibility
@@ -190,25 +176,6 @@ Please design the architecture.
 5. Compare alternatives (if applicable)
 6. Document decision rationale
 7. Identify risks and next steps
-
-### Example Diagram (Mermaid)
-
-```mermaid
-graph TB
-    UI[Segment Builder UI]
-    API[Segment API]
-    Eval[Evaluation Engine]
-    Store[(Segment Store)]
-    Cache[(Cache)]
-    Events[Event Bus]
-    
-    UI --> API
-    API --> Store
-    API --> Eval
-    Eval --> Cache
-    API --> Events
-    Events --> Eval
-```
 
 ## Key Questions to Ask
 

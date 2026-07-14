@@ -8,22 +8,7 @@ Test strategy, quality, and best practices.
 
 **Focus on what the code does, not how it does it.**
 
-```typescript
-// ✅ Test behavior
-test('shows error message when login fails', async () => {
-  render(<LoginForm />);
-  
-  fireEvent.click(screen.getByRole('button', { name: 'Login' }));
-  
-  expect(await screen.findByText('Invalid credentials')).toBeInTheDocument();
-});
-
-// ❌ Test implementation
-test('calls setState when button clicked', () => {
-  const setState = jest.fn();
-  // Testing internal state management
-});
-```
+Test observable outcomes, not internal mechanics.
 
 ---
 
@@ -31,36 +16,9 @@ test('calls setState when button clicked', () => {
 
 **Balance speed, reliability, and coverage.**
 
-```
-        /\
-       /  \    10% E2E (slow, brittle, high value)
-      /────\
-     /      \  20% Integration (medium speed, medium value)
-    /────────\
-   /          \ 70% Unit (fast, reliable, high coverage)
-  /────────────\
-```
-
-### Unit Tests (70%)
-- **Purpose:** Test individual functions/components
-- **Speed:** Fast (milliseconds)
-- **Scope:** Single unit in isolation
-- **Mocks:** External dependencies
-- **Example:** Pure functions, utilities, hooks
-
-### Integration Tests (20%)
-- **Purpose:** Test interaction between units
-- **Speed:** Medium (seconds)
-- **Scope:** Multiple components/modules
-- **Mocks:** External APIs, databases
-- **Example:** Component + API, Service + Database
-
-### E2E Tests (10%)
-- **Purpose:** Test critical user flows
-- **Speed:** Slow (minutes)
-- **Scope:** Entire application
-- **Mocks:** None (or minimal)
-- **Example:** Login → Browse → Checkout
+- **Unit Tests (70%):** Fast, isolated, individual functions/components
+- **Integration Tests (20%):** Medium speed, test interaction between units  
+- **E2E Tests (10%):** Slow, test critical user flows end-to-end
 
 ---
 
@@ -68,36 +26,13 @@ test('calls setState when button clicked', () => {
 
 ### Pure Functions
 
-```typescript
-// ✅ Easy to test
-function calculateTotal(items: CartItem[]): number {
-  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-}
-
-test('calculates total correctly', () => {
-  const items = [
-    { price: 10, quantity: 2 },
-    { price: 5, quantity: 3 },
-  ];
-  expect(calculateTotal(items)).toBe(35);
-});
-```
+Test inputs and outputs. Easy to test, no mocks needed.
 
 ---
 
 ### Testing React Components
 
-```typescript
-import { render, screen, fireEvent } from '@testing-library/react';
-import { Counter } from './Counter';
-
-test('increments count when button clicked', () => {
-  render(<Counter />);
-  
-  // Initial state
-  expect(screen.getByText('Count: 0')).toBeInTheDocument();
-  
-  // Click button
+Test user interactions and observable behavior using @testing-library/react.
   fireEvent.click(screen.getByRole('button', { name: 'Increment' }));
   
   // Verify change

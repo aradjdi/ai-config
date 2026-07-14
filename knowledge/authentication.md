@@ -8,146 +8,34 @@ Common authentication and authorization patterns for web applications, with focu
 ### JWT (JSON Web Tokens)
 
 #### Structure
-```
 header.payload.signature
-```
 
-```json
-// Header
-{
-  "alg": "HS256",
-  "typ": "JWT"
-}
-
-// Payload
-{
-  "sub": "user123",
-  "name": "John Doe",
-  "iat": 1625097600,
-  "exp": 1625101200
-}
-```
+**Header:** Algorithm and token type
+**Payload:** Claims (sub, iat, exp, custom data)
+**Signature:** Cryptographic signature
 
 #### Implementation
-```typescript
-import jwt from 'jsonwebtoken';
-
-// Sign token
-function createToken(userId: string): string {
-  return jwt.sign(
-    { 
-      sub: userId,
-      iat: Math.floor(Date.now() / 1000),
-      exp: Math.floor(Date.now() / 1000) + (60 * 60) // 1 hour
-    },
-    process.env.JWT_SECRET!,
-    { algorithm: 'HS256' }
-  );
-}
-
-// Verify token
-function verifyToken(token: string): JWTPayload {
-  try {
-    return jwt.verify(token, process.env.JWT_SECRET!) as JWTPayload;
-  } catch (error) {
-    throw new Error('Invalid token');
-  }
-}
-
-// Middleware
-function authenticateJWT(req: Request, res: Response, next: NextFunction) {
-  const authHeader = req.headers.authorization;
-  
-  if (!authHeader?.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'Missing token' });
-  }
-  
-  const token = authHeader.substring(7);
-  
-  try {
-    const payload = verifyToken(token);
-    req.user = payload;
-    next();
-  } catch (error) {
-    return res.status(401).json({ error: 'Invalid token' });
-  }
-}
-```
+- Sign tokens with secret key
+- Verify tokens on protected routes
+- Use middleware to extract and validate tokens
+- Store in Authorization header: `Bearer <token>`
 
 #### Refresh Tokens
-```typescript
-interface TokenPair {
-  accessToken: string;
-  refreshToken: string;
-}
-
-function createTokenPair(userId: string): TokenPair {
-  const accessToken = jwt.sign(
-    { sub: userId, type: 'access' },
-    process.env.JWT_SECRET!,
-    { expiresIn: '15m' }
-  );
-  
-  const refreshToken = jwt.sign(
-    { sub: userId, type: 'refresh' },
-    process.env.REFRESH_SECRET!,
-    { expiresIn: '7d' }
-  );
-  
-  return { accessToken, refreshToken };
-}
-
-app.post('/api/token/refresh', async (req, res) => {
-  const { refreshToken } = req.body;
-  
-  try {
-    const payload = jwt.verify(refreshToken, process.env.REFRESH_SECRET!);
-    
-    if (payload.type !== 'refresh') {
-      throw new Error('Invalid token type');
-    }
-    
-    // Check if refresh token is revoked
-    const isRevoked = await isTokenRevoked(refreshToken);
-    if (isRevoked) {
-      throw new Error('Token revoked');
-    }
-    
-    // Issue new access token
-    const newAccessToken = createToken(payload.sub);
-    
-    res.json({ accessToken: newAccessToken });
-  } catch (error) {
-    res.status(401).json({ error: 'Invalid refresh token' });
-  }
-});
-```
+- Short-lived access tokens (15min)
+- Long-lived refresh tokens (7 days)
+- Separate endpoints for token refresh
+- Check revocation list before issuing new tokens
 
 ### Session-Based Authentication
 
 #### Server-Side Sessions
-```typescript
-import session from 'express-session';
-import RedisStore from 'connect-redis';
-import { createClient } from 'redis';
+Store session data server-side (Redis, DB), send session ID to client as cookie.
 
-const redisClient = createClient({ url: process.env.REDIS_URL });
-await redisClient.connect();
-
-app.use(session({
-  store: new RedisStore({ client: redisClient }),
-  secret: process.env.SESSION_SECRET!,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    secure: true, // HTTPS only
-    httpOnly: true, // No JavaScript access
-    maxAge: 1000 * 60 * 60 * 24, // 24 hours
-    sameSite: 'lax'
-  }
-}));
-
-// Login
+**Setup:**
+- Configure session middleware
+- Use secure, httpOnly cookies
+- Store sessions in Redis for scalability
+- Set appropriate cookie expiration
 app.post('/api/login', async (req, res) => {
   const { email, password } = req.body;
   

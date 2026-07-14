@@ -16,34 +16,7 @@ React patterns, best practices, and conventions for building maintainable compon
 
 ### Composition over Inheritance
 
-✅ **Do this:**
-```typescript
-// Small, composable components
-function Card({ children }: { children: React.ReactNode }) {
-  return <div className="card">{children}</div>;
-}
-
-function CardHeader({ children }: { children: React.ReactNode }) {
-  return <div className="card-header">{children}</div>;
-}
-
-// Compose
-<Card>
-  <CardHeader>Title</CardHeader>
-  <p>Content</p>
-</Card>
-```
-
-❌ **Not this:**
-```typescript
-// Inheritance with many options
-class Card extends Component {
-  render() {
-    const { title, showHeader, headerStyle, content } = this.props;
-    // Complex conditional rendering
-  }
-}
-```
+Build applications through component composition rather than inheritance. Small, focused components compose together.
 
 ---
 
@@ -51,75 +24,13 @@ class Card extends Component {
 
 **When:** Components that work together (e.g., tabs, accordions)
 
-```typescript
-// Parent manages state
-function Tabs({ children }: { children: React.ReactNode }) {
-  const [activeTab, setActiveTab] = useState(0);
-  
-  return (
-    <TabsContext.Provider value={{ activeTab, setActiveTab }}>
-      <div className="tabs">{children}</div>
-    </TabsContext.Provider>
-  );
-}
-
-// Children consume context
-function TabList({ children }: { children: React.ReactNode }) {
-  return <div className="tab-list">{children}</div>;
-}
-
-function TabPanel({ index, children }: { index: number; children: React.ReactNode }) {
-  const { activeTab } = useTabsContext();
-  return activeTab === index ? <div>{children}</div> : null;
-}
-
-// Usage
-<Tabs>
-  <TabList>
-    <Tab>Tab 1</Tab>
-    <Tab>Tab 2</Tab>
-  </TabList>
-  <TabPanel index={0}>Content 1</TabPanel>
-  <TabPanel index={1}>Content 2</TabPanel>
-</Tabs>
-```
+**Pattern:** Parent manages state via context, children consume it for coordinated behavior.
 
 ---
 
 ### Render Props (sparingly)
 
 **When:** Need to share behavior but vary rendering
-
-```typescript
-function DataFetcher<T>({
-  url,
-  render,
-}: {
-  url: string;
-  render: (data: T | null, loading: boolean, error: Error | null) => React.ReactNode;
-}) {
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-
-  useEffect(() => {
-    fetch(url)
-      .then((res) => res.json())
-      .then(setData)
-      .catch(setError)
-      .finally(() => setLoading(false));
-  }, [url]);
-
-  return <>{render(data, loading, error)}</>;
-}
-
-// Usage
-<DataFetcher url="/api/users" render={(data, loading, error) => {
-  if (loading) return <Spinner />;
-  if (error) return <Error error={error} />;
-  return <UserList users={data} />;
-}} />
-```
 
 **Note:** Custom hooks are often cleaner than render props.
 
@@ -129,97 +40,23 @@ function DataFetcher<T>({
 
 **When:** Sharing stateful logic
 
-```typescript
-// Extract logic into hook
-function useDataFetcher<T>(url: string) {
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-
-  useEffect(() => {
-    fetch(url)
-      .then((res) => res.json())
-      .then(setData)
-      .catch(setError)
-      .finally(() => setLoading(false));
-  }, [url]);
-
-  return { data, loading, error };
-}
-
-// Usage
-function UserList() {
-  const { data, loading, error } = useDataFetcher<User[]>('/api/users');
-  
-  if (loading) return <Spinner />;
-  if (error) return <Error error={error} />;
-  return <ul>{data?.map(user => <li key={user.id}>{user.name}</li>)}</ul>;
-}
-```
+Extract reusable logic with state and effects into custom hooks for cleaner component code.
 
 ## State Management
 
 ### Local State First
 
-✅ **Start with useState:**
-```typescript
-function Counter() {
-  const [count, setCount] = useState(0);
-  return <button onClick={() => setCount(c => c + 1)}>{count}</button>;
-}
-```
+Start with useState for component-only state.
 
 ### Lift State When Needed
 
-```typescript
-// When siblings need to share state, lift to common parent
-function Parent() {
-  const [count, setCount] = useState(0);
-  return (
-    <>
-      <Counter value={count} onChange={setCount} />
-      <Display value={count} />
-    </>
-  );
-}
-```
+When siblings need shared state, lift it to their common parent.
 
 ### Context for Global State
 
 **When:** Many components need the same data
 
-```typescript
-// Define context
-const ThemeContext = createContext<{ theme: 'light' | 'dark'; toggle: () => void }>(null!);
-
-// Provider
-function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  
-  const toggle = useCallback(() => {
-    setTheme(t => t === 'light' ? 'dark' : 'light');
-  }, []);
-  
-  return (
-    <ThemeContext.Provider value={{ theme, toggle }}>
-      {children}
-    </ThemeContext.Provider>
-  );
-}
-
-// Custom hook
-function useTheme() {
-  const context = useContext(ThemeContext);
-  if (!context) throw new Error('useTheme must be used within ThemeProvider');
-  return context;
-}
-
-// Usage
-function Button() {
-  const { theme, toggle } = useTheme();
-  return <button className={theme} onClick={toggle}>Toggle</button>;
-}
-```
+Create context with provider for app-wide state (theme, auth, i18n).
 
 ### External State Libraries
 
@@ -229,63 +66,11 @@ function Button() {
 - **Redux Toolkit** (for complex apps)
 - **Jotai/Recoil** (for atomic state)
 
-```typescript
-// Zustand example
-import create from 'zustand';
-
-interface UserStore {
-  user: User | null;
-  setUser: (user: User) => void;
-  logout: () => void;
-}
-
-const useUserStore = create<UserStore>((set) => ({
-  user: null,
-  setUser: (user) => set({ user }),
-  logout: () => set({ user: null }),
-}));
-
-// Usage
-function Profile() {
-  const user = useUserStore((state) => state.user);
-  const logout = useUserStore((state) => state.logout);
-  // ...
-}
-```
-
 ## Performance Optimization
 
 ### 1. Memoization
 
-```typescript
-// Memoize expensive computations
-function DataTable({ data }: { data: Item[] }) {
-  const sortedData = useMemo(
-    () => data.sort((a, b) => a.name.localeCompare(b.name)),
-    [data]
-  );
-  
-  return <table>...</table>;
-}
-
-// Memoize callbacks
-function Parent() {
-  const [count, setCount] = useState(0);
-  
-  // Without useCallback, new function on every render
-  const handleClick = useCallback(() => {
-    setCount(c => c + 1);
-  }, []);
-  
-  return <ExpensiveChild onClick={handleClick} />;
-}
-
-// Memoize components
-const ExpensiveChild = React.memo(function ExpensiveChild({ onClick }) {
-  // Only re-renders if onClick changes
-  return <button onClick={onClick}>Click</button>;
-});
-```
+Use `useMemo` for expensive computations, `useCallback` for callbacks passed to memoized children, and `React.memo` for components that re-render frequently.
 
 **When to use:**
 - ✅ Expensive computations
@@ -297,65 +82,21 @@ const ExpensiveChild = React.memo(function ExpensiveChild({ onClick }) {
 
 ### 2. Code Splitting
 
-```typescript
-// Lazy load heavy components
-const HeavyChart = React.lazy(() => import('./HeavyChart'));
-
-function Dashboard() {
-  return (
-    <Suspense fallback={<Spinner />}>
-      <HeavyChart data={data} />
-    </Suspense>
-  );
-}
-```
+Use `React.lazy()` and `Suspense` to lazy load heavy components.
 
 ---
 
 ### 3. Virtualization
 
-```typescript
-// For long lists
-import { FixedSizeList } from 'react-window';
-
-function VirtualList({ items }: { items: Item[] }) {
-  return (
-    <FixedSizeList
-      height={600}
-      itemCount={items.length}
-      itemSize={50}
-      width="100%"
-    >
-      {({ index, style }) => (
-        <div style={style}>{items[index].name}</div>
-      )}
-    </FixedSizeList>
-  );
-}
-```
+For long lists, use virtualization libraries like `react-window` or `react-virtual` to only render visible items.
 
 ## Anti-Patterns
 
 ### 1. Prop Drilling
 
-❌ **Don't:**
-```typescript
-<App>
-  <Header user={user} />
-    <Nav user={user} />
-      <UserMenu user={user} /> {/* Deeply nested */}
-```
+❌ **Don't:** Pass props through many intermediate components
 
-✅ **Do:**
-```typescript
-// Use Context
-<UserProvider user={user}>
-  <App>
-    <Header />
-      <Nav />
-        <UserMenu /> {/* Gets user from context */}
-</UserProvider>
-```
+✅ **Do:** Use Context or component composition to avoid deep prop chains
 
 ---
 

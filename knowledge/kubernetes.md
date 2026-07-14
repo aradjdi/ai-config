@@ -40,27 +40,10 @@ Container orchestration platform for deploying, scaling, and managing containeri
 
 **Smallest deployable unit in Kubernetes.**
 
-```yaml
-apiVersion: v1
-kind: Pod
-metadata:
-  name: my-app
-  labels:
-    app: my-app
-spec:
-  containers:
-  - name: app
-    image: my-app:1.0.0
-    ports:
-    - containerPort: 8080
-    resources:
-      requests:
-        memory: "128Mi"
-        cpu: "100m"
-      limits:
-        memory: "256Mi"
-        cpu: "500m"
-```
+Key components:
+- Container spec with image, ports, resources
+- Resource requests and limits
+- Labels for selection
 
 **Key Points:**
 - Pods are ephemeral (can be destroyed/recreated)
@@ -74,48 +57,12 @@ spec:
 
 **Manages replica sets and rolling updates.**
 
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: my-app
-spec:
-  replicas: 3
-  selector:
-    matchLabels:
-      app: my-app
-  template:
-    metadata:
-      labels:
-        app: my-app
-    spec:
-      containers:
-      - name: app
-        image: my-app:1.0.0
-        ports:
-        - containerPort: 8080
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-          initialDelaySeconds: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /ready
-            port: 8080
-          initialDelaySeconds: 5
-          periodSeconds: 5
-```
-
-**Rolling Update Strategy:**
-```yaml
-strategy:
-  type: RollingUpdate
-  rollingUpdate:
-    maxSurge: 1        # Max extra pods during update
-    maxUnavailable: 0  # Max unavailable during update
-```
+Key features:
+- Replica count for scaling
+- Label selectors to identify pods
+- Pod template specification
+- Liveness and readiness probes
+- Rolling update strategy (maxSurge, maxUnavailable)
 
 ---
 
@@ -123,31 +70,11 @@ strategy:
 
 **Exposes pods to network traffic.**
 
-**ClusterIP (Internal):**
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: my-app
-spec:
-  selector:
-    app: my-app
-  ports:
-  - port: 80
-    targetPort: 8080
-  type: ClusterIP
-```
-
-**LoadBalancer (External):**
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: my-app-external
-spec:
-  selector:
-    app: my-app
-  ports:
+**Service Types:**
+- **ClusterIP:** Internal access only (default)
+- **NodePort:** Exposes on each node's IP at a static port
+- **LoadBalancer:** Exposes externally using cloud provider's load balancer
+- **ExternalName:** Maps to external DNS name
   - port: 80
     targetPort: 8080
   type: LoadBalancer
