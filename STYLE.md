@@ -38,62 +38,23 @@
 
 ## Code Style
 
-### TypeScript
-
-```typescript
-// ✅ Good: Clear types, explicit intent
-interface UserProfile {
-  id: string;
-  email: string;
-  displayName: string;
-  createdAt: Date;
-}
-
-function getUserProfile(userId: string): Promise<UserProfile> {
-  // Implementation
-}
-
-// ❌ Avoid: Implicit any, unclear types
-function getUser(id) {
-  // ...
-}
-```
-
-### Principles
-- **Explicit over implicit** - Don't rely on type inference for public APIs
+### TypeScript Principles
+- **Explicit over implicit** - Type all public APIs
 - **Strict mode enabled** - No `any`, no implicit returns
 - **Prefer interfaces over types** for object shapes
 - **Use enums or const assertions** for fixed sets of values
 - **Functional when appropriate** - But not at the cost of readability
 
-### React Components
+See [knowledge/typescript.md](./knowledge/typescript.md) for detailed patterns and examples.
 
-```typescript
-// ✅ Good: Clear props, typed events, separated concerns
-interface ButtonProps {
-  label: string;
-  onClick: () => void;
-  variant?: 'primary' | 'secondary';
-  disabled?: boolean;
-}
+### React Principles
+- **Component composition** - Small, focused components
+- **Clear prop types** - Explicit interfaces
+- **Separation of concerns** - Logic separate from presentation
+- **Performance by default** - Memoization when needed
+- **Accessibility** - ARIA labels, keyboard navigation
 
-export function Button({ label, onClick, variant = 'primary', disabled }: ButtonProps) {
-  return (
-    <button
-      className={`btn btn-${variant}`}
-      onClick={onClick}
-      disabled={disabled}
-    >
-      {label}
-    </button>
-  );
-}
-
-// ❌ Avoid: Unclear props, inline styles, complex JSX
-function Btn(props: any) {
-  return <button style={{...}} onClick={props.click}>{props.children}</button>;
-}
-```
+See [knowledge/react.md](./knowledge/react.md) for detailed patterns and examples.
 
 ### Naming Conventions
 
@@ -116,6 +77,8 @@ function Btn(props: any) {
 
 ### Code Organization
 
+**Organize by feature, not by type.**
+
 ```
 src/
 ├── features/
@@ -137,38 +100,39 @@ src/
 └── main.tsx
 ```
 
+See [knowledge/project-structure.md](./knowledge/project-structure.md) for more details.
+
 ### Comments & Documentation
 
+**Explain "why", not "what".**
+
+Principles:
+- ✅ Document business logic and non-obvious decisions
+- ✅ Link to external references for context
+- ❌ Don't state the obvious
+- ❌ Don't let comments get outdated
+
+**Good examples:**
 ```typescript
-// ✅ Good: Explains "why" and context
-// Retry with exponential backoff because the API rate limits aggressively.
-// Without backoff, we hit 429 errors under normal load.
+// Retry with exponential backoff because the API rate limits aggressively
 const retryWithBackoff = ...
 
-// ✅ Good: Documents complex business logic
 /**
- * Calculates user engagement score based on session data.
- * 
- * Algorithm:
- * 1. Weight page views by time spent
- * 2. Boost for interactions (clicks, forms)
- * 3. Apply recency decay
- * 
+ * Calculates engagement score based on session data
  * @see https://wiki.company.com/engagement-scoring
  */
-function calculateEngagementScore(sessions: Session[]): number {
-  // ...
-}
-
-// ❌ Avoid: States the obvious
-// Get user by ID
-function getUserById(id: string) { ... }
-
-// ❌ Avoid: Outdated or misleading comments
-// TODO: Fix this hack (written 2 years ago, still not fixed)
+function calculateEngagementScore(sessions: Session[]): number
 ```
 
-## Git Commit Style
+**Bad examples:**
+```typescript
+// Get user by ID  (obvious)
+function getUserById(id: string)
+
+// TODO: Fix this hack  (2 years old, never fixed)
+```
+
+---
 
 ### Format
 ```
