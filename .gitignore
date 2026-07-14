@@ -1,0 +1,37 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Secrets and personal data
+secrets/
+.env
+.env.local
+*-private.md
+*-secret.md
+
+# MCP credentials (if sensitive)
+mcp/credentials/
+mcp/*-credentials.json
+
+# Local experiments
+scratch/
+experiments/
+sandbox/
+
+# Node modules (if using npm scripts)
+node_modules/

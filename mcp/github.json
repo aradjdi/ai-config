@@ -1,0 +1,37 @@
+{
+  "name": "github",
+  "type": "mcp-server",
+  "description": "GitHub integration for AI assistants",
+  "server": "@modelcontextprotocol/server-github",
+  "configuration": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@modelcontextprotocol/server-github"
+    ],
+    "env": {
+      "GITHUB_PERSONAL_ACCESS_TOKEN": "<set-this-in-your-environment>"
+    }
+  },
+  "capabilities": [
+    "Search repositories",
+    "Read issues and pull requests",
+    "Search code",
+    "Get commit history",
+    "Read file contents"
+  ],
+  "setup": {
+    "steps": [
+      "Create a GitHub Personal Access Token at https://github.com/settings/tokens",
+      "Required scopes: repo (for private repos) or public_repo (for public only)",
+      "Set GITHUB_PERSONAL_ACCESS_TOKEN environment variable",
+      "Add configuration to your MCP client"
+    ]
+  },
+  "example_usage": [
+    "Search for issues in my repository",
+    "Find recent pull requests",
+    "Show commit history for a file",
+    "Search code across repositories"
+  ]
+}
